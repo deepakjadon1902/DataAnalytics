@@ -4,7 +4,7 @@
 **Budget:** â‚¹0/month  
 **Stage A:** complete  
 **Stage B:** free-tier readiness prepared.  
-**Current execution:** Stages D1–D3 are complete. Neon production has the canonical checksummed schema and full Olist dataset; all nine table counts, key metrics, scoped permissions, and a local production-mode API smoke test passed. The active backend/.env remains PGlite-only, and the PGlite FIFO query queue is unchanged. Render/Vercel deployment, the full deployed 25-analysis sweep, and backup/restore verification remain.
+**Current execution:** Stages D1–D4 are complete with documented percentage discrepancies in analyses 17, 18, and 20. All 25 SQL files and API analysis routes were exercised against Neon through app_runtime; dashboard/filter APIs passed and production counts/import audit remained unchanged. The active backend/.env remains PGlite-only, and the PGlite FIFO query queue is unchanged. Render/Vercel deployment, deployed browser checks, review of the three SQL discrepancies, and backup/restore verification remain.
 
 ## Selected architecture
 
@@ -123,7 +123,7 @@ No actual values are stored in documentation or repository config. The ignored `
 | D3 — schema and data | Complete 2026-12-14: canonical checksummed migration, scoped grants, full Olist import, exact row counts, analytics reconciliation, 282.77 MiB PostgreSQL size, and runtime API smoke. | Complete; see the Stage D3 report. The disposable PostgreSQL rehearsal was skipped as directed. |
 | E â€” backend | Configure/deploy the existing Render Free service after DB validation; test readiness, CORS, rate limit, TLS, logs, and cold start. | The user's deployment request covers an existing service; verify repository/branch. Get specific authorization before creating a missing service. |
 | F â€” frontend | Configure/deploy the existing Vercel Hobby project; verify routes/assets/API before promotion. | The user's deployment request covers an existing project; verify repository/branch. Get specific authorization before creating a missing project. |
-| G â€” validation and operations | Verify all 25 analyses, four dashboards, filters, export, backups and restore-to-disposable, monitoring. | Do not mark complete until independently verified. |
+| G — validation and operations | Verify deployed API/browser behavior, review the three percentage discrepancies in a separate SQL correction, complete backup/restore-to-disposable, and verify monitoring. | Do not mark Phase 4 complete until live deployments and operational checks pass. |
 
 Current preflight instructions are in [the production runbook](deployment/production-runbook.md); actual state and local test evidence are in [the final deployment report](phase-4-final-deployment-report.md).
 

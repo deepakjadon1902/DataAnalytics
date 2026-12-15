@@ -4,7 +4,7 @@
 
 This project turns the Brazilian E-Commerce Public Dataset by Olist into an interactive analytics application. It combines a Python data-preparation pipeline, normalized PostgreSQL schema, 25 SQL analyses, and four React dashboards for sales, customers/products, and delivery operations.
 
-**Deployment state:** The local application and portfolio materials are prepared. Production database initialization, data import, Render deployment, and Vercel deployment are pending. The figures and screenshots below come from the verified local Olist dataset, not a live production service.
+**Deployment state:** The Olist dataset is imported into the existing Neon PostgreSQL production database and reconciled against the source counts and business metrics. All 25 SQL analyses and API analysis routes were verified against Neon through the restricted `app_runtime` role. Render and Vercel deployment and independent backup/restore verification are still pending; there are no verified live URLs. The captures below show local dashboard behavior, not production deployment screenshots.
 
 ## Problem and objectives
 
@@ -28,7 +28,7 @@ The period is historical and includes incomplete opening/closing months and orde
 
 The Python pipeline uses Pandas and NumPy to normalize columns, preserve identifiers and ZIP prefixes as strings, validate numeric and timestamp fields, report duplicates and missing values, and reconcile source relationships. Decimal money values remain exact text through cleaning and are loaded as PostgreSQL `NUMERIC`, avoiding a float conversion. Source file hashes and an ETL format version create a reproducible dataset fingerprint.
 
-The production-safe load path is separate from schema migration. It requires an initialized schema and an empty first-load target, uses a transaction and advisory lock, records the import report, refreshes the analytical materialized view, and checks counts and reference metrics. A retry with the same committed fingerprint validates the database and makes no row changes. This path is prepared but has not yet been run against the user's Neon project.
+The production-safe load path is separate from schema migration. It requires an initialized schema and an empty first-load target, uses a transaction and advisory lock, records the import report, refreshes the analytical materialized view, and checks counts and reference metrics. The guarded initial import completed against the authorized Neon production database. A retry with the same committed fingerprint validates the database and makes no row changes. The nine table counts and established reference metrics reconcile; detailed execution evidence is in the [Phase 4 final deployment report](phase-4-final-deployment-report.md).
 
 ## Analytical model and SQL
 
@@ -95,7 +95,7 @@ Eight delivered orders without a required delivery timestamp remain outside the 
 - **Local database:** persistent PGlite with a FIFO query queue.
 - **Target hosting:** Neon PostgreSQL Free, Render Free in Singapore, and Vercel Hobby.
 
-Production hosting remains a target architecture. The local-to-managed database path and its deployment safeguards are documented, but the deployed service and import have not been independently verified.
+Production data and analytics have been verified on Neon. Hosting targets remain Neon PostgreSQL Free, Render Free in Singapore, and Vercel Hobby, but the Render service and Vercel site have not been deployed or independently verified. See the [Phase 4 final deployment report](phase-4-final-deployment-report.md) for current release status.
 
 ## Limitations and future work
 
@@ -105,4 +105,4 @@ Production hosting remains a target architecture. The local-to-managed database 
 - Monthly boundary periods may be incomplete.
 - Product names are not present and IDs are anonymized.
 - Free hosting has cold-start, quota, support, and availability limitations; this is a public portfolio demonstration, not an availability-guaranteed service.
-- Future work includes completing the guarded production initialization/import, verifying all SQL and dashboards against Neon, capturing deployed screenshots, and adding operational monitoring.
+- Remaining work includes deploying the backend and frontend, verifying all dashboard flows against the live URLs, capturing actual production screenshots, creating an independent logical backup, and testing restoration into a separate disposable PostgreSQL database.

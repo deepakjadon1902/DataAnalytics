@@ -10,6 +10,6 @@
 
 **Technology:** Python, Pandas, NumPy, PostgreSQL, SQL, Node.js, Express, TypeScript, React, Vite, PGlite.
 
-**Testing evidence:** Local backend 31/31, frontend 5/5, and Python ETL 10/10 tests passed during the current preparation run; local TypeScript checks and production builds passed. The previous Phase 3.3 report recorded Playwright 9/9. Standard PostgreSQL production import, live deployment, and deployed browser verification remain pending.
+**Testing evidence (2026-12-15):** Backend 33/33, frontend unit 5/5, Python ETL 10/10, and local Playwright 9/9 passed; backend and frontend TypeScript checks and standard production builds passed. Backend and frontend `npm audit` each reported zero vulnerabilities. Neon production import, all nine table-count reconciliations, all 25 SQL analyses and API routes, and restricted runtime-role checks were verified. The Vercel-specific build guard and deployed browser checks remain pending because no verified Render API URL or live deployment exists.
 
-**Deployment wording:** List Neon, Render, or Vercel as deployed experience only after their live setup and production verification are complete.
+**Deployment wording:** Neon production database and analytics are live and verified. Do not list Render or Vercel as deployed experience until their live setup and production verification are complete.

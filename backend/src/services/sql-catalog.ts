@@ -418,7 +418,7 @@ FROM analytics_orders`,
     sql: `SELECT COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time IS NOT NULL)::int AS eligible_deliveries,
   COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time)::int AS on_time_deliveries,
   COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time = false)::int AS delayed_deliveries,
-  ROUND(100 * COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time)
+  ROUND(100.0 * COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time)
     / NULLIF(COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time IS NOT NULL), 0), 2)::float8 AS on_time_pct
 FROM analytics_orders`,
     concepts: ['conditional aggregation', 'NULLIF', 'boolean flags'],
@@ -435,7 +435,7 @@ FROM analytics_orders`,
     sql: `SELECT customer_state AS state,
   COUNT(*) FILTER (WHERE on_time IS NOT NULL)::int AS eligible_deliveries,
   COUNT(*) FILTER (WHERE on_time = false)::int AS delayed_deliveries,
-  ROUND(100 * COUNT(*) FILTER (WHERE on_time = false)
+  ROUND(100.0 * COUNT(*) FILTER (WHERE on_time = false)
     / NULLIF(COUNT(*) FILTER (WHERE on_time IS NOT NULL), 0), 2)::float8 AS delay_pct,
   ROUND(AVG(delivery_days), 2)::float8 AS average_delivery_days
 FROM analytics_orders
@@ -480,7 +480,7 @@ ORDER BY 1`,
   COUNT(*)::int AS reviewed_orders,
   ROUND(AVG(review_score), 2)::float8 AS average_review_score,
   COUNT(*) FILTER (WHERE review_score <= 2)::int AS low_score_orders,
-  ROUND(100 * COUNT(*) FILTER (WHERE review_score <= 2) / NULLIF(COUNT(*), 0), 2)::float8 AS low_score_pct
+  ROUND(100.0 * COUNT(*) FILTER (WHERE review_score <= 2) / NULLIF(COUNT(*), 0), 2)::float8 AS low_score_pct
 FROM analytics_orders
 WHERE order_status = 'delivered' AND on_time IS NOT NULL AND review_score IS NOT NULL
 GROUP BY 1

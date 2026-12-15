@@ -10,7 +10,7 @@ SELECT CASE WHEN on_time THEN 'On time' ELSE 'Delayed' END AS delivery_outcome,
   COUNT(*)::int AS reviewed_orders,
   ROUND(AVG(review_score), 2)::float8 AS average_review_score,
   COUNT(*) FILTER (WHERE review_score <= 2)::int AS low_score_orders,
-  ROUND(100 * COUNT(*) FILTER (WHERE review_score <= 2) / NULLIF(COUNT(*), 0), 2)::float8 AS low_score_pct
+  ROUND(100.0 * COUNT(*) FILTER (WHERE review_score <= 2) / NULLIF(COUNT(*), 0), 2)::float8 AS low_score_pct
 FROM analytics_orders
 WHERE order_status = 'delivered' AND on_time IS NOT NULL AND review_score IS NOT NULL
 GROUP BY 1

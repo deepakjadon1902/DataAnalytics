@@ -107,4 +107,51 @@ describe('Database-derived analytics',()=>{
     for(const entry of body.data){await request(app).get('/api/insights/queries/'+entry.id).expect(200);}
     await request(app).get('/api/insights/queries/unknown').expect(404);
   },60000);
+  it('calculates delivery analysis percentages from full-precision count ratios',async()=>{
+    const db=await getDatabase();
+    const additions=Array.from({length:50},(_,offset)=>{
+      const index=offset+1;
+      const stateCustomer=index===50?'c3':'c1';
+      const purchase=`2018-04-${String(Math.ceil(index/2)).padStart(2,'0')} 10:00:00`;
+      const delivery=index===49?'2018-05-10 10:00:00':`${purchase.slice(0,10)} 12:00:00`;
+      const estimate=index===49?'2018-05-09 10:00:00':`${purchase.slice(0,10)} 18:00:00`;
+      return {index,customer:stateCustomer,purchase,delivery,estimate};
+    });
+    const orderParams=additions.flatMap(({index,customer,purchase,delivery,estimate})=>[
+      `pct-${index}`,customer,'delivered',purchase,delivery,estimate,
+    ]);
+    const orderValues=additions.map((_,index)=>{
+      const start=index*6;
+      return `($${start+1},$${start+2},$${start+3},$${start+4},$${start+5},$${start+6})`;
+    }).join(',');
+    await db.query(`INSERT INTO orders(order_id,customer_id,order_status,order_purchase_timestamp,order_delivered_customer_date,order_estimated_delivery_date) VALUES ${orderValues}`,orderParams);
+    const reviewed=additions.filter(({index})=>index<=49);
+    const reviewParams=reviewed.flatMap(({index,purchase})=>[
+      `pct-review-${index}`,`pct-${index}`,index===1?2:5,`${purchase.slice(0,10)} 20:00:00`,
+    ]);
+    const reviewValues=reviewed.map((_,index)=>{
+      const start=index*4;
+      return `($${start+1},$${start+2},$${start+3},$${start+4})`;
+    }).join(',');
+    await db.query(`INSERT INTO reviews(review_id,order_id,review_score,review_creation_date) VALUES ${reviewValues}`,reviewParams);
+    await db.query('REFRESH MATERIALIZED VIEW analytics_orders');
+
+    const onTime=(await request(app).get('/api/insights/queries/17-on-time-delivery').expect(200)).body.data.rows[0];
+    // The preceding product-ranking test adds one delivered on-time order (o5).
+    expect(onTime).toMatchObject({eligible_deliveries:53,on_time_deliveries:51,delayed_deliveries:2,on_time_pct:96.23});
+    expect(onTime.on_time_pct).toBe(Number((100*onTime.on_time_deliveries/onTime.eligible_deliveries).toFixed(2)));
+
+    const stateRows=(await request(app).get('/api/insights/queries/18-delayed-delivery-by-state').expect(200)).body.data.rows;
+    const sp=stateRows.find((row:{state:string})=>row.state==='SP');
+    expect(sp).toMatchObject({eligible_deliveries:51,delayed_deliveries:2,delay_pct:3.92});
+    expect(sp.delay_pct).toBe(Number((100*sp.delayed_deliveries/sp.eligible_deliveries).toFixed(2)));
+
+    const reviewRows=(await request(app).get('/api/insights/queries/20-delivery-review-relationship').expect(200)).body.data.rows;
+    expect(reviewRows).toHaveLength(2);
+    for(const row of reviewRows){
+      expect(row.low_score_pct).toBe(Number((100*row.low_score_orders/row.reviewed_orders).toFixed(2)));
+    }
+    expect(reviewRows.find((row:{delivery_outcome:string})=>row.delivery_outcome==='On time')).toMatchObject({reviewed_orders:49,low_score_orders:1,low_score_pct:2.04});
+    expect(reviewRows.find((row:{delivery_outcome:string})=>row.delivery_outcome==='Delayed')).toMatchObject({reviewed_orders:2,low_score_orders:1,low_score_pct:50});
+  },60000);
 });

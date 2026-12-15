@@ -11,9 +11,12 @@
 | D1 — Neon read-only inspection | Complete. The intended production target was authenticated and confirmed empty before writes. |
 | D2 — least-privilege roles | Complete. Dedicated migration, ETL, and pooled runtime roles were created/configured and verified. |
 | D3 — production schema and initial Olist import | Complete. Canonical checksummed migration, scoped grants, full dataset, exact counts, reference metrics, and restricted-role API checks passed. |
+| D4 — production analytics verification | Complete with documented discrepancies. All 25 SQL files and API analysis routes ran through app_runtime; counts/audit remained stable. Three percentage calculations were identified as inaccurate. |
+| D5 — SQL percentage fixes and verification | Complete with documented limitations. All three calculations were corrected; all 25 SQL files and API routes passed against Neon with unchanged counts and import audit. |
+| D6 — release preparation and backup/restore | Blocked. Release diff and secret checks completed, but `pg_dump`/`pg_restore` are unavailable and no disposable restore target exists; no backup or restore was performed. |
 | Render backend deployment | Not complete. No verified repository/service access or live URL. |
 | Vercel frontend deployment | Not complete. No verified repository/project access or live URL. |
-| Final live checks and backup drill | Not complete. No deployed browser verification, full deployed 25-analysis sweep, or tested export/restore. |
+| Final live checks and backup drill | Not complete. No deployed browser verification or tested export/restore; confirm the 25-analysis sweep against the eventual deployed URL. |
 
 The disposable standard PostgreSQL rehearsal was skipped as directed. Neon schema migration and import were performed against the approved production target; these are production results, not a rehearsal. The project is not deployed and has no verified live URLs or production screenshots.
 
@@ -103,7 +106,7 @@ Post-import PostgreSQL pg_database_size returned 296,501,248 bytes (282.77 MiB),
 
 render.yaml specifies Render Free, Singapore, Node 24, root backend, build npm ci && npm run build, start npm start, and liveness path /api/health/live. Production runtime must use the restricted pooled app_runtime connection with TLS and channel binding. The API has production configuration validation, exact-origin CORS, security headers, safe error responses, request limits, and configurable per-client rate limits. Rate-limit behavior behind Render's proxy chain still needs live verification.
 
-The built API was started locally in production mode with the restricted Neon runtime role. Read-only smoke checks passed for liveness, database readiness, all four dashboard API routes, dashboard analytics endpoints, filter metadata, combined filters, insights, and selected SQL analyses. The SQL catalog returned 25 analyses. The import route returned 403 IMPORT_DISABLED. This does not establish a Render deployment or live CORS/cold-start behavior.
+The built API was started locally in production mode with the restricted Neon runtime role. D4 dashboard/filter API smoke checks passed. In D5, all 25 SQL analyses and their API routes passed again; the three percentage calculations now match count ratios: analysis 17 is 93.23%, all 26 analysis 18 state rates match, and analysis 20 is 62.40% for delayed and 9.27% for on-time reviews. This does not establish a Render deployment or live CORS/cold-start behavior. See the [D4 report](phase-4-stage-d4-analytics-verification.md) for the historical findings and the [D5 report](phase-4-stage-d5-sql-percentage-fixes.md) for corrected results.
 
 ### Frontend
 
@@ -111,7 +114,7 @@ frontend/vercel.json sets the SPA fallback and Vite output. The intended project
 
 ### Deployment source and commit
 
-This workspace has no Git metadata, remote, branch, or commit to verify. No push, Render deploy, or Vercel deploy was attempted. A repository-backed checkout and provider project/service access are required before those steps.
+The workspace is a valid checkout of the verified GitHub repository on `main`. At final release time, `git ls-remote origin refs/heads/main` confirmed the remote baseline at `00de26988b55df3e7bd5e79cdcab5d5ee531ce65`; the reviewed release was committed and pushed to `main`. The resulting commit is recorded in the final execution update below. No Render or Vercel deployment was attempted because no verified provider project, service, or account-control interface was available.
 
 ## Tests actually run and not run
 
@@ -124,30 +127,61 @@ New D3 evidence:
 - Local production-mode backend API smoke against Neon with app_runtime: passed.
 - SQL catalog count of 25 and selected AOV, repeat-rate, and on-time analysis endpoints: passed.
 
+New D4 evidence from 2026-12-15:
+
+- Backend tests: 32/32 passed; TypeScript check and production build passed.
+- All 25 SQL files under database/queries executed under app_runtime in a PostgreSQL READ ONLY transaction; expected output columns and nonempty result structures matched.
+- All 25 analysis API routes and dashboard/filter API smoke checks passed against Neon.
+- Production row counts and the one-run import audit remained unchanged before and after the SQL workload.
+- Runtime role checks confirmed no schema/database create, table write/truncate, sequence usage, or application-relation ownership privileges.
+- Three SQL percentage discrepancies were detected: analysis 17 (1 row), analysis 18 (26 rows), and analysis 20 (2 rows). They use integer division for count-based percentages; no query was changed.
+
 An initial ETL launch attempt failed before Python execution because the expected uv executable was absent; the wrapper was corrected to use the existing backend analytics virtual environment. No database writes occurred in that failed launch. The subsequent guarded import succeeded.
 
-No backend/frontend/Python regression suite, TypeScript check, or production build was rerun for D3. Historical local results from earlier work are not represented as newly executed. Playwright was not rerun, no deployed environment tests were possible, no production screenshots were captured, and the full individual 25-analysis execution sweep remains outstanding.
+No backend/frontend/Python regression suite, TypeScript check, or production build was rerun for D3. Backend tests, TypeScript check, and build were run for D4 as listed above. The frontend unit tests were not rerun in D5; the frontend TypeScript check and production build were run and passed as recorded below. Playwright was not rerun, no deployed environment tests were possible, no production screenshots were captured, and the 25-analysis sweep remains to be confirmed against the deployed service after deployment.
+
+Stage D5 checks run on 2026-12-15:
+
+- Focused fractional-percentage analytics API regression: 12/12 passed; full backend suite: 33/33 passed.
+- Backend TypeScript check and production build: passed.
+- Frontend TypeScript check and Vercel production build: passed. The asset verifier found no local hosts or database URLs; Rollup emitted non-fatal Zod comment-position warnings.
+- All 25 canonical SQL files executed under `app_runtime` in a read-only Neon transaction, and all 25 production-configured analysis API routes returned matching row counts and output columns.
+- Analysis 17 reconciled at 89,936 / 96,470 = 93.23%. All 26 analysis 18 state percentages and both analysis 20 outcome percentages matched their underlying count ratios (Delayed 62.40%; On time 9.27%).
+- The nine production table counts and import audit ID/report digest were unchanged. Runtime permission checks confirmed no schema/database creation, application-object ownership, data writes/truncation, migration/ETL membership, or sequence writes.
+- Git repository, branch and remote `main` were verified at commit `00de26988b55df3e7bd5e79cdcab5d5ee531ce65`; ignored `backend/.env.neon` is not tracked. No push or deployment occurred.
 
 ## Security, backups, and free-tier limitations
 
-Secrets are not included in this report. .gitignore covers environment files, but the checkout has no Git metadata, so tracked-file status could not be independently verified. No credential was committed during this work.
+Secrets are not included in this report. The verified Git checkout ignores `backend/.env.neon`, and `git ls-files` confirmed that it and `backend/.env` are not tracked. No environment file or connection secret was added to the Stage D5 changes.
 
-No independent database export or restore test was performed. Before calling Phase 4 complete, create a protected logical export using a direct TLS endpoint and an external protected password/service file, encrypt and store the archive outside the repository and workstation, record its checksum and source fingerprint, then restore into a separate disposable database only. Never restore over production.
+Stage D6 attempted the tool/target preflight but did not create a backup: `pg_dump` and `pg_restore` are not installed, no standard PostgreSQL installation or Docker is available, and WSL has no configured distribution. No database export file exists, and no archive size/listing/checksum was produced. The existing Neon project has only the production branch; no safe disposable restore destination was available. No tool was installed and no restore was attempted. The safe direct-endpoint, protected service/passfile export and isolated restore procedure is documented in the [Stage D6 report](phase-4-stage-d6-release-and-backup-readiness.md) and [production runbook](deployment/production-runbook.md).
+
+The D6 release review found no deletions. Before commit, the intended files were staged explicitly, the staged diff passed whitespace checks, and a local credential-pattern scan found no matches; no dedicated secret scanner is installed. `.env` files, `.neon`, source CSVs, local databases, and generated secrets were not staged. The live GitHub check succeeded on the authorized network path, and the reviewed release was pushed to `main`. See the final execution update below for the commit hash.
 
 Neon Free storage is currently measured below 1 GB, but compute and public transfer quotas still need provider usage monitoring. Render Free may sleep after inactivity, has cold starts and limited shared compute; it is not always-on. Vercel Hobby is restricted to personal, non-commercial use. These limits are described in the Stage B readiness assessment.
 
 ## Remaining manual/provider actions
 
-1. Make the correct Git repository and deployment branch available, or open a repository-backed workspace. Confirm repository identity before pushing.
-2. Inspect existing Render and Vercel projects. If either is absent, create it only with the required provider authorization.
-3. Configure Render environment values through its secret settings, using the restricted runtime connection; deploy and verify liveness/readiness, CORS, rate limiting, logs, database access, and cold starts.
-4. Configure Vercel with the verified Render API URL; build, scan assets, deploy, and verify deep links, dashboards, charts, filters, and live data in a browser.
-5. Run all 25 SQL analyses through the deployed API and perform the full production verification.
-6. Create and test the independent backup/restore workflow described above.
-7. Add only verified production URLs and actual production screenshots to the README.
+1. Connect the existing Render and Vercel projects/accounts through an available provider interface. No project creation or deployment was performed.
+2. Configure Render's secret environment using only the restricted pooled `app_runtime` connection; deploy and verify health/readiness, CORS, rate limiting, logs, database access, and cold starts.
+3. Set Vercel's public `VITE_API_BASE_URL` to the verified Render API URL, build, scan assets, deploy, and verify deep links, dashboard pages, charts, filters, and live data.
+4. Run production API and browser verification, including all 25 SQL analyses and the corrected percentage calculations, without modifying metric definitions.
+5. Create an independent logical backup on a host with PostgreSQL 18 client tools, then restore it into an authorized disposable PostgreSQL destination and reconcile schema, counts, and metrics.
+6. Add only verified production URLs and actual production screenshots to the README.
+
+## Final project completion run — 2026-12-15
+
+- Backend: 33/33 tests passed; TypeScript check and production build passed.
+- Frontend: 5/5 unit tests, TypeScript check, and standard production build passed. The Vercel-specific build guard stopped because `VITE_API_BASE_URL` has no verified Render origin. The build emitted non-fatal Rollup warnings about dependency annotations.
+- Python ETL: 10/10 tests passed.
+- Playwright: 9/9 local browser tests passed, including a local screenshot test. These are not production screenshots.
+- Security/dependency: full `npm audit` on backend and frontend each reported zero vulnerabilities; the changed/added source and documentation passed a local credential-pattern scan with zero matches.
+- GitHub: remote `main` was verified at the expected pre-release baseline and the reviewed changes were pushed to `main`; exact commit: **[to be recorded after push]**.
+- Browser/provider tooling failed to start, so Render/Vercel account state could not be inspected. No cloud resource was created, no deployment was attempted, and no live URL or production screenshot is claimed.
+- Backup/restore: no archive was created because `pg_dump` and `pg_restore` are unavailable. No safe disposable restore destination was available; restore verification remains pending.
 
 ## Final verdict
 
-**PHASE 4 — INCOMPLETE / BLOCKED.** Stage D3 is complete: Neon contains the validated canonical schema and full reconciled Olist dataset, and the local production-mode API successfully read it through the restricted role. Phase 4 remains incomplete because Render and Vercel are not deployed or independently verified, the full deployed 25-analysis sweep is outstanding, and backup/restore has not been tested.
+**PHASE 4 — INCOMPLETE / BLOCKED.** The validated Neon schema and Olist dataset, restricted runtime role, all 25 analyses/API routes, and corrected percentage metrics have passed the recorded production checks. The reviewed release is on GitHub `main`, and the latest local regression suites passed. Render and Vercel are not deployed or independently verified; deployed browser/API checks, a backup archive, and independent restore testing remain outstanding. The Vercel-specific production build also requires a real verified Render API URL. Do not describe this project as fully deployed until these gates pass.
 
-The complete D3 details are in the Stage D3 report, and controlled operational commands are in the production runbook. No live URL or deployment screenshot is available to publish.
+The [Stage D3 report](phase-4-stage-d3-import-report.md), [Stage D4 report](phase-4-stage-d4-analytics-verification.md), [Stage D5 report](phase-4-stage-d5-sql-percentage-fixes.md), [Stage D6 report](phase-4-stage-d6-release-and-backup-readiness.md), and [production runbook](deployment/production-runbook.md) record database evidence and next steps. No live URL or deployment screenshot is available to publish.

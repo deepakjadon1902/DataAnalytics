@@ -9,6 +9,6 @@
 SELECT COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time IS NOT NULL)::int AS eligible_deliveries,
   COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time)::int AS on_time_deliveries,
   COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time = false)::int AS delayed_deliveries,
-  ROUND(100 * COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time)
+  ROUND(100.0 * COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time)
     / NULLIF(COUNT(*) FILTER (WHERE order_status = 'delivered' AND on_time IS NOT NULL), 0), 2)::float8 AS on_time_pct
 FROM analytics_orders

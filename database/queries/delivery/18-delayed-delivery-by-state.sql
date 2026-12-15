@@ -9,7 +9,7 @@
 SELECT customer_state AS state,
   COUNT(*) FILTER (WHERE on_time IS NOT NULL)::int AS eligible_deliveries,
   COUNT(*) FILTER (WHERE on_time = false)::int AS delayed_deliveries,
-  ROUND(100 * COUNT(*) FILTER (WHERE on_time = false)
+  ROUND(100.0 * COUNT(*) FILTER (WHERE on_time = false)
     / NULLIF(COUNT(*) FILTER (WHERE on_time IS NOT NULL), 0), 2)::float8 AS delay_pct,
   ROUND(AVG(delivery_days), 2)::float8 AS average_delivery_days
 FROM analytics_orders
