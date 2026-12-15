@@ -65,6 +65,8 @@ Tool inventory:
 
 The absence of `pg_dump` prevented export, file-size measurement, archive listing, and checksum creation. The backup was not represented as complete. No global or local PostgreSQL tools were installed.
 
+Neon's current published documentation says the Free plan has a six-hour instant-restore history window. This is provider-managed point-in-time recovery, not an independent logical export archive or a completed restore drill. The Console recovery setting/history was not inspected in this task, so account-specific availability was not verified. See [Neon's current FAQ](https://neon.com/faqs). The six-hour recovery window does not remove the need for an independent export and isolated restore test.
+
 ### Prepared safe backup method
 
 When PostgreSQL 18 client tools are available on a controlled backup host:
