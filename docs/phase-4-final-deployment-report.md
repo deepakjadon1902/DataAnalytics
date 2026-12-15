@@ -176,7 +176,7 @@ Neon Free storage is currently measured below 1 GB, but compute and public trans
 - Python ETL: 10/10 tests passed.
 - Playwright: 9/9 local browser tests passed, including a local screenshot test. These are not production screenshots.
 - Security/dependency: full `npm audit` on backend and frontend each reported zero vulnerabilities; the changed/added source and documentation passed a local credential-pattern scan with zero matches.
-- GitHub: remote `main` was verified at the expected pre-release baseline and the reviewed changes were pushed to `main`; exact commit: **[to be recorded after push]**.
+- GitHub: remote `main` was verified at pre-release baseline `00de26988b55df3e7bd5e79cdcab5d5ee531ce65`; the reviewed release was pushed and independently rechecked at `649a8b2813008d016b2799c15eb006a0237c994a`.
 - Browser/provider tooling failed to start, so Render/Vercel account state could not be inspected. No cloud resource was created, no deployment was attempted, and no live URL or production screenshot is claimed.
 - Backup/restore: no archive was created because `pg_dump` and `pg_restore` are unavailable. No safe disposable restore destination was available; restore verification remains pending.
 
