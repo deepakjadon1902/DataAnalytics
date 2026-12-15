@@ -1,0 +1,99 @@
+:root {
+  --border: #e4e7ec;
+  --muted: #475467;
+  --navy: #101828;
+  --blue: #2563eb;
+  --green: #16a34a;
+  --warning: #d97706;
+  --error: #dc2626;
+  --information: #0284c7;
+}
+
+body { font-size: 14px; line-height: 1.5; }
+.main-content { max-width: 1440px; }
+.topbar { height: 68px; }
+h1 { font-size: 30px; }
+.page-heading p { color: #475467; font-size: 14px; }
+.eyebrow { color: #667085; font-size: 10px; }
+.button { min-height: 40px; border-radius: 8px; font-size: 12px; }
+.brand { font-size: 14px; }
+.workspace-picker strong { font-size: 12px; }
+.workspace-picker div span { font-size: 11px; }
+.nav-section-label { color: #667085; font-size: 10px; }
+.nav-link { font-size: 13px; }
+.dataset-card strong, .dataset-card a { font-size: 11px; }
+.dataset-card p { color: #667085; font-size: 11px; }
+.sidebar-footer > span:last-child, .sidebar-footer small { font-size: 10px; }
+.breadcrumb { font-size: 12px; }
+.filter-label, .filter-bar select, .date-filter > .button { font-size: 12px; }
+.filter-bar select { min-height: 38px; }
+.filter-source { color: #475467; font-size: 11px; }
+.date-popover label { font-size: 12px; }
+.date-popover input { min-height: 40px; }
+.date-presets .button { min-height: 34px; padding: 7px 10px; font-size: 11px; }
+.kpi-card { padding: 20px; border-radius: 12px; }
+.kpi-grid.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.kpi-label { color: #475467; font-size: 12px; white-space: normal; }
+.kpi-value { font-size: 30px; }
+.kpi-foot { color: #667085; font-size: 11px; white-space: normal; }
+.kpi-help { width: 18px; height: 18px; padding: 0; background: transparent; font-size: 11px; }
+.kpi-help:focus-visible { outline: 3px solid #bfdbfe; outline-offset: 2px; }
+.change { font-size: 11px; }
+.panel { border-radius: 12px; }
+.panel-head h2 { font-size: 15px; }
+.panel-head p { color: #667085; font-size: 12px; }
+.panel-head { padding: 20px 22px 16px; }
+.chart-summary > strong { font-size: 24px; }
+.legend-label, .chart-legend > div { color: #667085; font-size: 11px; }
+.insights-heading { display: flex; align-items: center; margin: 0 0 12px; }
+.insights-heading h2 { font-size: 18px; font-weight: 600; }
+.insights-heading p { margin-top: 4px; color: #667085; font-size: 12px; }
+.insight-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.insight-card { padding: 16px; border-radius: 10px; }
+.insight-card h3 { font-size: 13px; }
+.insight-card p { color: #475467; font-size: 12px; line-height: 1.6; }
+.insight-card strong { color: #101828; }
+.data-quality-note { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 24px; padding: 15px 18px; border: 1px solid #fed7aa; border-radius: 12px; background: #fffbeb; }
+.data-quality-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 9px; background: #fff1d6; color: #b45309; }
+.data-quality-note h2 { margin: 0 0 4px; color: #101828; font-size: 14px; font-weight: 600; }
+.data-quality-note p { color: #475467; font-size: 12px; line-height: 1.65; }
+.data-quality-note strong { color: #101828; font-variant-numeric: tabular-nums; }
+.ranking-control { display: flex; align-items: center; gap: 8px; color: #475467; font-size: 12px; }
+.ranking-control select { min-height: 36px; padding: 6px 28px 6px 10px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: #344054; font-size: 12px; }
+table { font-size: 12px; }
+th { color: #667085; font-size: 11px; }
+td { color: #475467; font-size: 12px; }
+td strong { font-size: 12px; }
+.panel-foot, .panel-note, .pagination { color: #475467; font-size: 11px; }
+.state-panel p, .empty-state p { font-size: 12px; }
+.content-footer { color: #667085; font-size: 11px; }
+.help-link { color: #667085; }
+.rate-pill.good { color: #166534; }
+.rate-pill.warning { color: #92400e; }
+
+@media (max-width: 1150px) {
+  .kpi-grid.five { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpi-foot { font-size: 10px; }
+}
+
+@media (max-width: 900px) {
+  .kpi-grid.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .insight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-foot { font-size: 11px; }
+}
+
+@media (max-width: 700px) {
+  h1 { font-size: 25px; }
+  .page-heading p { font-size: 13px; }
+  .panel-head h2 { font-size: 14px; }
+  .panel-head p { font-size: 11px; }
+  .kpi-value { font-size: 26px; }
+  .kpi-label, .filter-bar select { font-size: 11px; }
+  .filter-bar select { min-height: 38px; }
+  .ranking-control { gap: 5px; font-size: 11px; }
+  .ranking-control select { max-width: 130px; font-size: 11px; }
+  .data-quality-note { padding: 13px; }
+  .data-quality-note p { font-size: 11px; }
+  .insight-grid { grid-template-columns: 1fr; }
+  .insight-card p { font-size: 11px; }
+}

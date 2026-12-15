@@ -1,0 +1,5 @@
+import { AlertCircle, Database, RefreshCw } from 'lucide-react';
+import { Button } from '../ui/Button';
+export function LoadingState() { return <div className="loading-state" aria-label="Loading analytics" role="status"><div className="skeleton heading-skeleton" /><div className="kpi-grid">{[1,2,3,4].map(n=><div className="skeleton kpi-skeleton" key={n}/>)}</div><div className="skeleton chart-skeleton"/><span className="sr-only">Loading analytics…</span></div>; }
+export function ErrorState({ error, retry }: { error: Error; retry: () => void }) { return <div className="state-panel" role="alert"><AlertCircle size={32}/><h2>We couldn’t load this view</h2><p>{error.message}</p><Button onClick={retry}><RefreshCw size={15}/>Try again</Button></div>; }
+export function EmptyState({ text = 'There are no matching orders. Try a wider date range or clear your filters.' }: { text?: string }) { return <div className="empty-state"><Database size={28}/><h3>No data to display</h3><p>{text}</p></div>; }
